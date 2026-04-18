@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <style>
+       
+        
+        .logo {
+            width: 50px;
+            height: 50px;
+        }
+
+        .myimg {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .navbar {
+            z-index: 1000;
+        }
+
+        .alert-popup {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background-color: #f44336;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1050;
+        }
+
+        .alert-popup .close-btn {
+            margin-left: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Styling for inventory table */
+        .table-container {
+            margin-top: 80px;
+        }
+
+        table {
+            width: 100%;
+            border: 1px solid #dee2e6;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid #dee2e6;
+        }
+
+        th {
+            background-color: #f8f9fa;
+        }
+
+        /* Button styling */
+        .btn-action {
+            margin: 0 5px;
+            font-size: 14px;
+        }
+
+        /* Form styling */
+        .form-inline input {
+            width: auto;
+            display: inline-block;
+        }
+
+        .search-form {
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div>
+        <nav class="navbar navbar-expand-lg bg-body-tertiary fixed-top">
+            <div class="container-fluid">
+                <!-- Logo in Navbar -->
+                <div class="logo">
+                    <img class="myimg" src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+                </div>
+                <a class="navbar-brand" href="#">MedCoders</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href="/">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/AI_Prediction">AI Prediction</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/inventry">Inventory</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/contact">Contact</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/about">About</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Alert Notification -->
+    {% if total_alerts > 0 %}
+    <div id="alert-popup" class="alert-popup">
+        <strong>{{ total_alerts }} Alert(s):</strong>
+        <ul>
+            {% for alert in expiry_alerts %}
+            <li>{{ alert.medicine_name }} is expiring soon on {{ alert.expiry_date }}</li>
+            {% endfor %}
+            {% for alert in quantity_alerts %}
+            <li>{{ alert.medicine_name }} has low stock ({{ alert.quantity }} left)</li>
+            {% endfor %}
+        </ul>
+        <button class="close-btn" onclick="closeAlert()">Close</button>
+    </div>
+    {% endif %}
+
+    <!-- Main Inventory Section -->
+    <div class="container table-container">
+        <h1 class="text-center">Inventory Management</h1>
+
+        <!-- Search Form -->
+        <form class="search-form" action="/search" method="POST">
+            <div class="form-inline">
+                <input class="form-control" type="text" name="search" placeholder="Search Medicine...">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+            <a href="/create" class="btn btn-success">Create New Entry</a>
+        </form>
+
+        <!-- Inventory Table -->
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Medicine ID</th>
+                    <th>Medicine Name</th>
+                    <th>Category</th>
+                    <th>Batch No.</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Supplier</th>
+                    <th>Manufacture Date</th>
+                    <th>Expiry Date</th>
+                    <th>Reorder Level</th>
+                    <th>In Stock</th>
+                    <th>Rack Location</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for index, row in inventory.iterrows() %}
+                <tr>
+                    <td>{{ row['Medicine ID'] }}</td>
+                    <td>{{ row['Medicine Name'] }}</td>
+                    <td>{{ row['Category'] }}</td>
+                    <td>{{ row['Batch No.'] }}</td>
+                    <td>{{ row['Quantity'] }}</td>
+                    <td>{{ row['Unit Price'] }}</td>
+                    <td>{{ row['Supplier'] }}</td>
+                    <td>{{ row['Manufacture Date'] }}</td>
+                    <td>{{ row['Expiry Date'] }}</td>
+                    <td>{{ row['Reorder Level'] }}</td>
+                    <td>{{ row['In Stock'] }}</td>
+                    <td>{{ row['Rack Location'] }}</td>
+                    <td>
+                        <a href="/update/{{ index }}" class="btn btn-warning btn-action">Update</a>
+                        <a href="/delete/{{ index }}" class="btn btn-danger btn-action">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Function to close the alert
+        function closeAlert() {
+            document.getElementById('alert-popup').style.display = 'none';
+        }
+
+        // Optional: Auto-hide the alert after 10 seconds
+        setTimeout(function() {
+            const alertPopup = document.getElementById('alert-popup');
+            if (alertPopup) {
+                alertPopup.style.display = 'none';
+            }
+        }, 10000); // 10 seconds
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Entry</title>
+</head>
+<body>
+
+<h1>Create New Inventory Entry</h1>
+
+<form action="/create" method="POST">
+    <label>Medicine ID: <input type="text" name="medicine_id"></label><br>
+    <label>Medicine Name: <input type="text" name="medicine_name"></label><br>
+    <label>Category: <input type="text" name="category"></label><br>
+    <label>Batch No.: <input type="text" name="batch_no"></label><br>
+    <label>Quantity: <input type="text" name="quantity"></label><br>
+    <label>Unit Price: <input type="text" name="unit_price"></label><br>
+    <label>Supplier: <input type="text" name="supplier"></label><br>
+    <label>Manufacture Date: <input type="date" name="manufacture_date"></label><br>
+    <label>Expiry Date: <input type="date" name="expiry_date"></label><br>
+    <label>Reorder Level: <input type="text" name="reorder_level"></label><br>
+    <label>In Stock: <input type="text" name="in_stock"></label><br>
+    <label>Rack Location: <input type="text" name="rack_location"></label><br>
+    
+    <button type="submit">Create</button>
+</form>
+
+</body>
+</html>
